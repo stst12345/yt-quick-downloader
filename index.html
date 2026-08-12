@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YT QuickSnap - 유용한 클린 유튜브 미디어 다운로더 & 분석기</title>
+  <meta name="description" content="광고 팝업 없이 빠르게 유튜브 영상 정보 확인, 썸네일 추출, 720p/MP3 변환 가이드를 제공하는 클린 스마트 서비스입니다.">
+  <meta name="keywords" content="유튜브 다운로더, 유튜브 MP3 변환, 유튜브 720p 다운로드, YT QuickSnap, 클린 유튜브 다운">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="YT QuickSnap - 클린 유튜브 미디어 도구">
+  <meta property="og:description" content="팝업 낚시 광고 없는 안전하고 빠른 스마트 유튜브 도구">
+  <meta property="og:type" content="website">
+
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Google AdSense Global Script -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_ADSENSE_ID" crossorigin="anonymous"></script> -->
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="navbar">
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name">YT QuickSnap</span>
+        <span class="badge-v2">Clean 2.0</span>
+      </div>
+      <p class="brand-sub">팝업 낚시 없는 클린 유튜브 720p / MP3 미디어 파서</p>
+    </header>
+
+    <!-- Top AdSense Banner -->
+    <div class="adsense-card adsense-top">
+      <div class="ad-label">Google AdSense Display</div>
+      <div>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3132562341790872"
+             crossorigin="anonymous"></script>
+        <!-- 하이브리드 광고 -->
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:100%;height:240px"
+             data-ad-client="ca-pub-3132562341790872"
+             data-ad-slot="7927816233"></ins>
+        <script>
+             (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+      </div>
+    </div>
+
+    <!-- Main Tool Container -->
+    <main class="main-container">
+      <div class="hero-section">
+        <h1>유튜브 링크 입력 한 번으로<br><span class="highlight">빠르고 안전하게 정보 분석</span></h1>
+        <p class="hero-desc">유튜브 URL을 넣으면 썸네일 고화질 추출, 재생 시간, 720p/MP3 변환 옵션을 안전하게 제공합니다.</p>
+      </div>
+
+      <!-- Input Form -->
+      <div class="input-card">
+        <div class="input-wrapper">
+          <input type="url" id="ytUrlInput" placeholder="https://youtu.be/... 또는 https://www.youtube.com/watch?v=..." autocomplete="off">
+          <button id="parseBtn" class="btn-parse">
+            <span>추출하기</span>
+            <span class="btn-icon">➔</span>
+          </button>
+        </div>
+        <div class="example-pills">
+          <span class="pill-label">예시 영상 클릭:</span>
+          <button class="pill-btn" data-url="https://youtu.be/E7FVwNtKybw?si=Wly20PoZn3fNXU2d">예시 영상 1</button>
+          <button class="pill-btn" data-url="https://youtu.be/SLI2r8pyla0?si=yigsJ7GIo576VKm8">예시 영상 2</button>
+        </div>
+      </div>
+
+      <!-- Result Section (Initially Hidden) -->
+      <section id="resultSection" class="result-section hidden">
+        <div class="result-card">
+          <div class="media-preview">
+            <img id="thumbnailImg" src="" alt="유튜브 썸네일 미리보기">
+            <span id="durationBadge" class="duration-tag">00:00</span>
+          </div>
+          <div class="media-details">
+            <h2 id="videoTitle" class="video-title">영상 제목이 이곳에 표시됩니다</h2>
+            <div class="video-meta">
+              <span id="videoAuthor">📺 채널명</span>
+              <span id="videoIdTag">🆔 ID: -</span>
+            </div>
+
+            <!-- Download Action Buttons -->
+            <div class="download-actions">
+              <a id="btn720p" href="#" class="dl-btn dl-mp4" target="_blank">
+                <span class="dl-fmt">MP4 (720p HD)</span>
+                <span class="dl-desc">고화질 영상 가이드/다운</span>
+              </a>
+              <a id="btnMp3" href="#" class="dl-btn dl-mp3" target="_blank">
+                <span class="dl-fmt">MP3 (Audio)</span>
+                <span class="dl-desc">고음질 음원 다운로드</span>
+              </a>
+              <a id="btnThumb" href="#" class="dl-btn dl-img" target="_blank" download>
+                <span class="dl-fmt">HD 썸네일</span>
+                <span class="dl-desc">원본 이미지 저장</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline AdSense Banner -->
+        <div class="adsense-card adsense-inline">
+          <div class="ad-label">Google AdSense Content Banner</div>
+          <div>
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3132562341790872"
+                 crossorigin="anonymous"></script>
+            <!-- 하이브리드 광고 -->
+            <ins class="adsbygoogle"
+                 style="display:inline-block;width:100%;height:240px"
+                 data-ad-client="ca-pub-3132562341790872"
+                 data-ad-slot="7927816233"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature Guide Cards -->
+      <section class="features-grid">
+        <div class="feature-item">
+          <div class="feat-icon">🛡️</div>
+          <h3>악성 팝업 100% 차단</h3>
+          <p>기존 ytdown 사이트들의 무분별한 바이러스 팝업을 차단하여 쾌적하게 사용 가능합니다.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feat-icon">⚡</div>
+          <h3>초고속 썸네일 & 메타 추출</h3>
+          <p>유튜브 데이터에서 HD 고화질 썸네일과 영상 정보를 즉시 추출합니다.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feat-icon">📱</div>
+          <h3>모바일 최적화 UX</h3>
+          <p>스마트폰, 태블릿, PC 등 어떤 기기에서도 깔끔하고 직관적으로 동작합니다.</p>
+        </div>
+      </section>
+
+      <!-- Coupang Partners Monetization Section -->
+      <section class="coupang-container">
+        <div class="coupang-header">
+          <h3>🛒 유튜브 시청 & 영상 제작 필수 꿀템 추천</h3>
+          <p>스마트한 미디어 감상을 위한 쿠팡 파트너스 큐레이션</p>
+        </div>
+        <div class="coupang-grid">
+          <!-- Product Card 1 -->
+          <div class="cp-card">
+            <div class="cp-img-box">📱</div>
+            <div class="cp-info">
+              <span class="cp-tag">인기 1위</span>
+              <h4 class="cp-title">침대/책상용 무타공 자바라 스마트폰 거치대</h4>
+              <p class="cp-sub">편안한 자세로 유튜브 장시간 시청 필수템!</p>
+              <a href="https://link.coupang.com/a/YOUR_COUPANG_LINK_1" target="_blank" rel="noopener noreferrer" class="cp-link-btn">
+                최저가 특가보기 &rarr;
+              </a>
+            </div>
+          </div>
+          <!-- Product Card 2 -->
+          <div class="cp-card">
+            <div class="cp-img-box">🎧</div>
+            <div class="cp-info">
+              <span class="cp-tag">음질 강추</span>
+              <h4 class="cp-title">노이즈 캔슬링 블루투스 무선 헤드셋</h4>
+              <p class="cp-sub">유튜브 음악 및 영상 감상 몰입도 200% 상승</p>
+              <a href="https://link.coupang.com/a/YOUR_COUPANG_LINK_2" target="_blank" rel="noopener noreferrer" class="cp-link-btn">
+                로켓배송 보기 &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Mandatory Coupang Partners Notice -->
+        <p class="coupang-notice">
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </section>
+
+      <!-- Download Directory Tip Box -->
+      <section class="tip-box">
+        <div class="tip-header">💡 <b>원하는 폴더로 다운로드 위치(경로) 변경하는 꿀팁</b></div>
+        <p class="tip-content">
+          크롬/엣지 브라우저에서 버튼 클릭 시 매번 <b>"다른 이름으로 저장(폴더 선택)"</b> 팝업창이 뜨길 원하시면:<br>
+          <b>[브라우저 설정] ➔ [다운로드] ➔ '다운로드 전에 각 파일의 저장 위치 확인'</b> 옵션을 켜주시면 됩니다!
+        </p>
+      </section>
+    </main>
+
+    <!-- Footer & Bottom AdSense -->
+    <footer class="app-footer">
+      <div class="adsense-card adsense-bottom">
+        <div class="ad-label">Google AdSense Footer Banner</div>
+        <div class="ad-mock"><p>하단 반응형 광고 영역</p></div>
+      </div>
+      <p class="copyright">© 2026 YT QuickSnap. Designed for Cloudflare Pages Deployment.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

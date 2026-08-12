@@ -1,0 +1,21 @@
+# Python server (로컬 개발용, Cloudflare Pages에 불필요)
+server.py
+
+# 다운로드 폴더 (로컬용)
+downloads/
+
+# 미리보기 이미지 (용량 절약)
+preview*.png
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS 파일
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
