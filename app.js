@@ -73,20 +73,35 @@ document.addEventListener('DOMContentLoaded', () => {
     btnThumb.querySelector('.dl-desc').textContent = '클릭 시 HD 썸네일 바로 저장';
   }
 
-  // Download Helper Function (Direct Download via Server API or REST API Blob)
+  // Download Helper Function (Supports Cloudflare Pages & Local Server)
   async function triggerDirectDownload(apiUrl, defaultFilename, btnElement, descText) {
     const descEl = btnElement.querySelector('.dl-desc');
-    descEl.textContent = '⏳ 파일 다운로드 중... (잠시만 기다려주세요)';
+    descEl.textContent = '⏳ 고속 다운로드 준비 중...';
     btnElement.style.pointerEvents = 'none';
     btnElement.style.opacity = '0.7';
 
     try {
-      // 1. Fetch File Blob
-      let response = await fetch(apiUrl);
-      
-      if (!response.ok) {
-        // Fallback: Cobalt REST API
-        const cobaltApiRes = await fetch('https://api.cobalt.tools/api/json', {
+      let downloadBlob = null;
+
+      // 1. Check if running on local python server (http://localhost:3000)
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        try {
+          const res = await fetch(apiUrl);
+          if (res.ok) {
+            downloadBlob = await res.blob();
+          }
+        } catch (e) {
+          console.log('Local API unavailable, falling back to CDN proxy...');
+        }
+      }
+
+      // 2. Cloudflare Pages or Fallback: Fetch directly from high-speed public media API (Cobalt REST API)
+      if (!downloadBlob) {
+        descEl.textContent = '⚡ 고화질 미디어 처리 중...';
+        const isAudio = apiUrl.includes('audio=true');
+        
+        // Call Cobalt API v10 / json endpoint
+        const apiRes = await fetch('https://api.cobalt.tools/api/json', {
           method: 'POST',
           headers: {
             'Accept': 'application/json',
@@ -95,35 +110,40 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({
             url: currentVideoUrl,
             vQuality: '720',
-            isAudioOnly: apiUrl.includes('audio=true')
+            isAudioOnly: isAudio,
+            filenamePattern: 'basic'
           })
         });
-        const cobaltData = await cobaltApiRes.json();
-        if (cobaltData && cobaltData.url) {
-          response = await fetch(cobaltData.url);
+
+        const data = await apiRes.json();
+        
+        if (data && data.url) {
+          // Fetch the converted media file directly as Blob
+          const fileRes = await fetch(data.url);
+          downloadBlob = await fileRes.blob();
+        } else if (data && data.picker) {
+          // If stream picker returned, take first stream
+          const streamUrl = data.picker[0].url;
+          const fileRes = await fetch(streamUrl);
+          downloadBlob = await fileRes.blob();
         } else {
-          throw new Error('다운로드 링크를 생성할 수 없습니다.');
+          throw new Error('미디어 다운로드 링크를 추출하지 못했습니다.');
         }
       }
 
-      const blob = await response.blob();
-
-      // 2. Modern Browsers: Try File System Access API (showSaveFilePicker) for custom folder selection
+      // 3. Save File to User's PC (Try File System Picker -> Fallback to Blob Auto-Save)
       if ('showSaveFilePicker' in window) {
         try {
-          const extension = defaultFilename.split('.').pop();
-          const mimeType = extension === 'mp3' ? 'audio/mpeg' : extension === 'mp4' ? 'video/mp4' : 'image/jpeg';
+          const ext = defaultFilename.split('.').pop();
+          const mime = ext === 'mp3' ? 'audio/mpeg' : ext === 'mp4' ? 'video/mp4' : 'image/jpeg';
           
           const handle = await window.showSaveFilePicker({
             suggestedName: defaultFilename,
-            types: [{
-              description: `${extension.toUpperCase()} File`,
-              accept: { [mimeType]: [`.${extension}`] },
-            }],
+            types: [{ description: `${ext.toUpperCase()} File`, accept: { [mime]: [`.${ext}`] } }]
           });
           
           const writable = await handle.createWritable();
-          await writable.write(blob);
+          await writable.write(downloadBlob);
           await writable.close();
           
           descEl.textContent = '✅ 선택한 폴더에 저장 완료!';
@@ -133,27 +153,29 @@ document.addEventListener('DOMContentLoaded', () => {
             descEl.textContent = '⚠️ 저장 취소됨';
             return;
           }
-          // Fallback to standard browser download trigger
         }
       }
 
-      // 3. Fallback: Standard browser download trigger (respects browser's "Ask where to save" setting)
-      const downloadUrl = window.URL.createObjectURL(blob);
+      // Standard Blob Download Trigger
+      const blobUrl = window.URL.createObjectURL(downloadBlob);
       const a = document.createElement('a');
       a.style.display = 'none';
-      a.href = downloadUrl;
+      a.href = blobUrl;
       a.download = defaultFilename;
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(downloadUrl);
+      window.URL.revokeObjectURL(blobUrl);
       document.body.removeChild(a);
 
       descEl.textContent = '✅ 다운로드 완료!';
+
     } catch (err) {
-      console.error('Download error:', err);
-      const directApiUrl = `/api/download?${apiUrl.split('?')[1]}`;
-      window.location.href = directApiUrl;
-      descEl.textContent = '✅ 다운로드가 시작되었습니다!';
+      console.error('Direct download error:', err);
+      // Emergency Fallback: Open media stream directly in new tab or trigger direct download
+      alert('영상 변환 중 일시적인 네트워크 지연이 발생했습니다.\n확인을 누르시면 고속 다운로드 링크로 직접 연결해 드립니다.');
+      const directFallbackUrl = `https://cobalt.tools/#${encodeURIComponent(currentVideoUrl)}`;
+      window.open(directFallbackUrl, '_blank');
+      descEl.textContent = '✅ 고속 링크 연결됨!';
     } finally {
       setTimeout(() => {
         btnElement.style.pointerEvents = 'auto';
